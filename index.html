@@ -3,250 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AKB Flats Munnar Trip — Expense &amp; Settlement Dashboard</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter -->
+  <title>AKB Family Trip — Expense &amp; Settlement Dashboard</title>
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
 
+  <!-- Prevent theme flash before Tailwind / body paints -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('akb-trip-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN with explicit class-based dark mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
           },
         },
       },
     };
   </script>
 
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
   <style>
-    /* Smooth scrolling and subtle background pattern */
+    /* Clean base transitions without brittle !important utility overrides */
     body {
-      background-color: #f8fafc;
-      color: #0f172a;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Custom subtle scrollbar for tables on mobile */
-    .table-scroll::-webkit-scrollbar {
-      height: 6px;
-    }
-    .table-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 9999px;
-    }
-    .table-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
+    /* Subtle horizontal scrollbar for mobile tables */
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    html.dark .table-scroll::-webkit-scrollbar-track { background: #1e293b; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    html.dark .table-scroll::-webkit-scrollbar-thumb { background: #475569; }
 
-    /* Print / Save PDF optimizations */
+    /* Toast entrance */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate { animation: slideUpFade 0.2s ease-out forwards; }
+
+    /* Print / Save PDF always outputs crisp light theme */
     @media print {
-      body {
+      html, html.dark, body {
         background: #ffffff !important;
+        color: #0f172a !important;
       }
-      .no-print {
-        display: none !important;
-      }
+      .no-print { display: none !important; }
       .print-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
         box-shadow: none !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #cbd5e1 !important;
         break-inside: avoid;
       }
-      .print-container {
-        max-width: 100% !important;
-        padding: 0 !important;
-      }
-    }
-
-    /* Toast animation */
-    @keyframes slideUpFade {
-      from {
-        opacity: 0;
-        transform: translate(-50%, 16px);
-      }
-      to {
-        opacity: 1;
-        transform: translate(-50%, 0);
-      }
-    }
-    .toast-animate {
-      animation: slideUpFade 0.25s ease-out forwards;
+      .print-container { max-width: 100% !important; padding: 0 !important; }
     }
   </style>
 </head>
-<body class="font-sans text-slate-900 min-h-screen">
 
-  <!-- Main Container -->
+<body class="font-sans bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
   <div class="print-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
     <!-- 1. Header Banner -->
-    <header class="print-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-lg">
-      <!-- Decorative accent circles -->
-      <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-emerald-500/15 blur-3xl"></div>
-
-      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div class="space-y-2">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            Group Trip Expense Tracker • 8 Active Families • Dec 2026
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            AKB Flats Munnar Trip — Expense Dashboard
+    <header class="print-card rounded-2xl bg-slate-900 dark:bg-slate-900 border border-slate-800 text-white p-6 sm:p-7 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+          <p class="text-xs font-medium text-indigo-300 tracking-wide">Family Trip Ledger · 9 Families</p>
+          <h1 class="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            AKB Family Trip Expense Dashboard
           </h1>
-          <p class="text-sm sm:text-base text-slate-300 max-w-2xl">
-            Single-page summary for flat members • 8 participating families (Latha Family capped at ₹10,000; Sankar Family out of trip)
+          <p class="mt-1.5 text-sm text-slate-300">
+            Budget breakdown, individual family settlements, and pending vendor cash flow.
           </p>
         </div>
 
-        <!-- Utility Buttons -->
+        <!-- Utility Controls -->
         <div class="no-print flex flex-wrap items-center gap-3">
+          <!-- Segmented Light / Dark Switcher -->
+          <div role="group" aria-label="Theme Switcher" class="inline-flex items-center p-1 rounded-xl bg-slate-800 border border-slate-700">
+            <button
+              id="lightThemeBtn"
+              type="button"
+              aria-label="Switch to Light theme"
+              aria-pressed="true"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span>Light</span>
+            </button>
+            <button
+              id="darkThemeBtn"
+              type="button"
+              aria-label="Switch to Dark theme"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+
           <button
             id="copyWhatsappBtn"
             type="button"
             onclick="copyWhatsAppSummary()"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
           >
-            <!-- WhatsApp / Share Icon SVG -->
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-            </svg>
             Copy WhatsApp Summary
           </button>
 
           <button
             type="button"
             onclick="window.print()"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.98] border border-white/20 text-white text-sm font-semibold transition cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
           >
-            <!-- Printer Icon SVG -->
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
             Print / Save PDF
           </button>
         </div>
       </div>
     </header>
 
-    <!-- 2. Top Summary KPI Cards (4-card grid) -->
+    <!-- 2. Top Summary KPI Cards -->
     <section aria-label="Key Financial Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- KPI 1: Total Estimated Cost -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Estimated Cost</span>
-          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">₹2,40,922</p>
-        <p class="mt-1.5 text-xs text-slate-500">Includes ₹50,000 in est. Food &amp; Sightseeing</p>
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Estimated Cost</p>
+        <p class="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tabular-nums">₹2,40,922</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Includes ₹50,000 est. Food &amp; Sightseeing</p>
       </div>
 
-      <!-- KPI 2: Per-Family Share -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Per-Family Share</span>
-          <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-3 text-2xl sm:text-3xl font-extrabold text-teal-700 tabular-nums">₹32,989</p>
-        <p class="mt-1.5 text-xs text-slate-500">Exact ₹32,988.86 (7 full-share after Latha's ₹10k cap)</p>
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Per-Family Share</p>
+        <p class="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-teal-700 dark:text-teal-400 tabular-nums">₹32,989</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Exact ₹32,988.86 (7 full after Latha's ₹10k cap)</p>
       </div>
 
-      <!-- KPI 3: Cash in Common Pool -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cash in Common Pool</span>
-          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">₹1,95,000</p>
-        <p class="mt-1.5 text-xs text-slate-500">+₹15,000 vendor advances already paid</p>
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Cash in Common Pool</p>
+        <p class="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">₹1,95,000</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Active families paid ₹2,13,922 incl. out-of-pocket</p>
       </div>
 
-      <!-- KPI 4: Remaining Vendor Dues -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining Vendor Dues</span>
-          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
-        </div>
-        <p class="mt-3 text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">₹2,17,000</p>
-        <p class="mt-1.5 text-xs text-slate-500">Includes est. Food ₹40k &amp; Sightseeing ₹10k</p>
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Remaining Vendor Dues</p>
+        <p class="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">₹2,17,000</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Net shortfall before collections: ₹22,000</p>
       </div>
     </section>
 
-    <!-- 3. Visual Charts Row (2 columns on desktop, stacked on mobile) -->
+    <!-- 3. Visual Charts Row -->
     <section aria-label="Visual Expense Analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Doughnut Chart: Expense Breakdown by Category -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col transition-colors">
         <div class="mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Trip Expense Breakdown by Category</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Total budget of ₹2,40,922 across 5 expense groups</p>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">Trip Expense Breakdown by Category</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total budget of ₹2,40,922 across 5 expense groups</p>
         </div>
         <div class="relative w-full h-64 sm:h-72 flex items-center justify-center">
           <canvas id="expenseDoughnutChart"></canvas>
         </div>
-        <!-- Clean inline legend pills -->
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>Resort Stay
-            </span>
-            <span class="font-semibold text-slate-900 tabular-nums">₹1,00,000</span>
+        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+          <div class="flex items-center justify-between py-1">
+            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span>Resort Stay</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹1,00,000</span>
           </div>
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Transport
-            </span>
-            <span class="font-semibold text-slate-900 tabular-nums">₹80,000</span>
+          <div class="flex items-center justify-between py-1">
+            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Transport</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹80,000</span>
           </div>
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Food &amp; Kitchen
-            </span>
-            <span class="font-semibold text-slate-900 tabular-nums">₹42,000</span>
+          <div class="flex items-center justify-between py-1">
+            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Food &amp; Kitchen</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹42,000</span>
           </div>
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Sightseeing
-            </span>
-            <span class="font-semibold text-slate-900 tabular-nums">₹10,000</span>
+          <div class="flex items-center justify-between py-1">
+            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Sightseeing</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹10,000</span>
           </div>
-          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 sm:col-span-2">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Snacks &amp; Medical (Out-of-Pocket)
-            </span>
-            <span class="font-semibold text-slate-900 tabular-nums">₹8,922</span>
+          <div class="flex items-center justify-between py-1 sm:col-span-2">
+            <span class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Snacks &amp; Medical (Out-of-Pocket)</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹8,922</span>
           </div>
         </div>
       </div>
 
-      <!-- Horizontal Bar Chart: Individual Family Settlement Status -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col transition-colors">
         <div class="mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Individual Family Settlement Status</h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            Net balance per family — <span class="text-emerald-600 font-medium">Green = Receive/Refund</span>, <span class="text-rose-600 font-medium">Red = To Pay</span>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">Individual Family Settlement Status</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Net balance per family · <span class="text-emerald-600 dark:text-emerald-400 font-medium">Green = Receive / Refund</span> · <span class="text-rose-600 dark:text-rose-400 font-medium">Red = To Pay</span>
           </p>
         </div>
         <div class="relative w-full h-80 sm:h-96">
@@ -255,58 +230,28 @@
       </div>
     </section>
 
-    <!-- 4. Individual Family Contribution & Settlement Table -->
-    <section aria-label="Individual Family Settlement Table" class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <!-- 4. Individual Family Settlement Table -->
+    <section aria-label="Individual Family Settlement Table" class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Individual Family Contribution &amp; Settlement</h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            Negative balance = <strong class="text-rose-600 font-semibold">To Pay</strong> into pool • Positive balance = <strong class="text-emerald-600 font-semibold">To Receive / Refund</strong>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">Individual Family Contribution &amp; Settlement</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Negative balance = <strong class="text-rose-600 dark:text-rose-400 font-semibold">To Pay</strong> into pool · Positive balance = <strong class="text-emerald-600 dark:text-emerald-400 font-semibold">To Receive / Refund</strong>
           </p>
         </div>
 
-        <!-- Interactive Filter Pills -->
-        <div class="no-print flex flex-wrap items-center gap-2" role="group" aria-label="Filter families by settlement status">
-          <button
-            type="button"
-            data-filter="all"
-            onclick="filterTable('all')"
-            class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-900 text-white"
-          >
-            All (9)
-          </button>
-          <button
-            type="button"
-            data-filter="pay"
-            onclick="filterTable('pay')"
-            class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700"
-          >
-            To Pay (6)
-          </button>
-          <button
-            type="button"
-            data-filter="receive"
-            onclick="filterTable('receive')"
-            class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
-          >
-            To Receive/Refund (2)
-          </button>
-          <button
-            type="button"
-            data-filter="settled"
-            onclick="filterTable('settled')"
-            class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-          >
-            Settled (1)
-          </button>
+        <div class="no-print inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90" role="group" aria-label="Filter families by status">
+          <button type="button" data-filter="all" onclick="filterTable('all')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">All (9)</button>
+          <button type="button" data-filter="pay" onclick="filterTable('pay')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">To Pay (6)</button>
+          <button type="button" data-filter="receive" onclick="filterTable('receive')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">To Receive (2)</button>
+          <button type="button" data-filter="settled" onclick="filterTable('settled')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">Settled (1)</button>
         </div>
       </div>
 
-      <!-- Responsive Scrollable Table -->
       <div class="table-scroll overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[780px]">
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
               <th class="py-3.5 px-5">Family</th>
               <th class="py-3.5 px-4 text-right">Pool Paid</th>
               <th class="py-3.5 px-4">Adv. / Out-of-Pocket</th>
@@ -316,387 +261,421 @@
               <th class="py-3.5 px-5">Status</th>
             </tr>
           </thead>
-          <tbody id="settlementTableBody" class="divide-y divide-slate-100 text-sm">
-            <!-- Populated dynamically via JavaScript -->
-          </tbody>
+          <tbody id="settlementTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
         </table>
       </div>
     </section>
 
     <!-- 5. Bottom 2-Column Detail Cards -->
     <section aria-label="Itemized Expenses and Cash Flow" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Card A: Out-of-Pocket Itemized Expenses -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col justify-between transition-colors">
         <div>
-          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div class="flex items-baseline justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Out-of-Pocket Itemized Expenses</h2>
-              <p class="text-xs text-slate-500">Snacks &amp; medical items paid directly by members</p>
+              <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">Out-of-Pocket Itemized Expenses</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Snacks &amp; medical items paid directly by members</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold tabular-nums shrink-0">
-              Total: ₹8,922
-            </span>
+            <span class="font-mono text-sm font-semibold text-rose-600 dark:text-rose-400 tabular-nums shrink-0">₹8,922</span>
           </div>
 
-          <div class="mt-4 space-y-3.5">
-            <!-- Siva Family — Snacks -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+            <li class="py-3.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-slate-900">Siva Family — Snacks</span>
-                <span class="text-sm font-bold text-slate-900 tabular-nums">₹1,250</span>
+                <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">Siva Family — Snacks</span>
+                <span class="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹1,250</span>
               </div>
-              <p class="mt-1 text-xs text-slate-600">
-                Vishnu Bakery ₹500 + Water Bottles ₹750
-              </p>
-            </div>
-
-            <!-- Naresh Family — Snacks -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Vishnu Bakery ₹500 + Water Bottles ₹750</p>
+            </li>
+            <li class="py-3.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-slate-900">Naresh Family — Snacks</span>
-                <span class="text-sm font-bold text-slate-900 tabular-nums">₹6,633</span>
+                <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">Naresh Family — Snacks</span>
+                <span class="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹6,633</span>
               </div>
-              <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                Zepto ₹551 + Zepto ₹582 + Pothys ₹4,200 + Nuts &amp; Spices ₹800 + Potato Chips ₹500
-              </p>
-            </div>
-
-            <!-- Siva Family — Medical -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Zepto ₹551 + Zepto ₹582 + Pothys ₹4,200 + Nuts &amp; Spices ₹800 + Potato Chips ₹500</p>
+            </li>
+            <li class="py-3.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-slate-900">Siva Family — Medical</span>
-                <span class="text-sm font-bold text-slate-900 tabular-nums">₹1,039</span>
+                <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">Siva Family — Medical</span>
+                <span class="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹1,039</span>
               </div>
-              <p class="mt-1 text-xs text-slate-600">
-                Surya Medical ₹830 + Surya Medical ₹209
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Credited to members' Total Paid column above</span>
-          <span class="font-semibold text-slate-800 tabular-nums">Siva: ₹2,289 • Naresh: ₹6,633</span>
-        </div>
-      </div>
-
-      <!-- Card B: Cash-Flow & Remaining Vendor Payments -->
-      <div class="print-card bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Cash-Flow &amp; Remaining Vendor Payments</h2>
-              <p class="text-xs text-slate-500">Balances pending to vendors (including estimates)</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums shrink-0">
-              Total Due: ₹2,17,000
-            </span>
-          </div>
-
-          <ul class="mt-4 divide-y divide-slate-100 text-sm">
-            <li class="py-2.5 flex items-start justify-between gap-4">
-              <div>
-                <p class="font-medium text-slate-800">Resort Balance</p>
-                <p class="text-xs text-slate-500">Total ₹1,00,000 less ₹10,000 paid by Naresh</p>
-              </div>
-              <span class="font-semibold text-slate-900 tabular-nums shrink-0">₹90,000</span>
-            </li>
-            <li class="py-2.5 flex items-start justify-between gap-4">
-              <div>
-                <p class="font-medium text-slate-800">Tempo Traveller Balance</p>
-                <p class="text-xs text-slate-500">Total ₹50,000 less ₹5,000 paid by Sankar</p>
-              </div>
-              <span class="font-semibold text-slate-900 tabular-nums shrink-0">₹45,000</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-4">
-              <span class="font-medium text-slate-800">Innova</span>
-              <span class="font-semibold text-slate-900 tabular-nums">₹15,000</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-4">
-              <span class="font-medium text-slate-800">Honda WR-V</span>
-              <span class="font-semibold text-slate-900 tabular-nums">₹15,000</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-4">
-              <span class="font-medium text-slate-800">Food <span class="text-xs font-normal text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Estimated</span></span>
-              <span class="font-semibold text-slate-900 tabular-nums">₹40,000</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-4">
-              <span class="font-medium text-slate-800">Sightseeing <span class="text-xs font-normal text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Estimated</span></span>
-              <span class="font-semibold text-slate-900 tabular-nums">₹10,000</span>
-            </li>
-            <li class="py-2.5 flex items-center justify-between gap-4">
-              <span class="font-medium text-slate-800">Kitchen Expenses</span>
-              <span class="font-semibold text-slate-900 tabular-nums">₹2,000</span>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Surya Medical ₹830 + Surya Medical ₹209</p>
             </li>
           </ul>
         </div>
 
-        <!-- Highlight Callout -->
-        <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
-          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p class="text-xs text-amber-900 leading-relaxed">
-            <strong>Net shortfall before final collections is ₹22,000</strong> (covers remaining vendor bills + refunds to Sankar ₹5,000 &amp; Naresh ₹3,644).
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Credited to members' Total Paid column</span>
+          <span class="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">Siva: ₹2,289 · Naresh: ₹6,633</span>
+        </div>
+      </div>
+
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-baseline justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50">Cash-Flow &amp; Remaining Vendor Payments</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Balances pending to vendors (including estimates)</p>
+            </div>
+            <span class="font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums shrink-0">₹2,17,000</span>
+          </div>
+
+          <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+            <li class="py-2.5 flex items-start justify-between gap-4">
+              <div>
+                <p class="font-medium text-slate-800 dark:text-slate-200">Resort Balance</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Total ₹1,00,000 less ₹10,000 paid by Naresh</p>
+              </div>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">₹90,000</span>
+            </li>
+            <li class="py-2.5 flex items-start justify-between gap-4">
+              <div>
+                <p class="font-medium text-slate-800 dark:text-slate-200">Tempo Traveller Balance</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Total ₹50,000 less ₹5,000 paid by Sankar</p>
+              </div>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">₹45,000</span>
+            </li>
+            <li class="py-2.5 flex items-center justify-between gap-4">
+              <span class="font-medium text-slate-800 dark:text-slate-200">Innova</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹15,000</span>
+            </li>
+            <li class="py-2.5 flex items-center justify-between gap-4">
+              <span class="font-medium text-slate-800 dark:text-slate-200">Honda WR-V</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹15,000</span>
+            </li>
+            <li class="py-2.5 flex items-center justify-between gap-4">
+              <span class="font-medium text-slate-800 dark:text-slate-200">Food <span class="ml-1.5 text-xs font-normal text-amber-700 dark:text-amber-400">· Estimated</span></span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹40,000</span>
+            </li>
+            <li class="py-2.5 flex items-center justify-between gap-4">
+              <span class="font-medium text-slate-800 dark:text-slate-200">Sightseeing <span class="ml-1.5 text-xs font-normal text-amber-700 dark:text-amber-400">· Estimated</span></span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹10,000</span>
+            </li>
+            <li class="py-2.5 flex items-center justify-between gap-4">
+              <span class="font-medium text-slate-800 dark:text-slate-200">Kitchen Expenses</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">₹2,000</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+          <p class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+            <strong>Net shortfall before final collections is ₹22,000</strong> (covers remaining vendor bills plus refunds to Sankar ₹5,000 &amp; Naresh ₹3,644).
           </p>
         </div>
       </div>
     </section>
 
     <!-- 6. Footer Note -->
-    <footer class="print-card rounded-2xl bg-slate-100/80 border border-slate-200/80 px-5 py-4 text-center">
-      <p class="text-xs sm:text-sm text-slate-600">
-        <strong>Note:</strong> Food (₹40,000) and Sightseeing (₹10,000) are estimated figures. Final per-family settlement will be updated once actual trip bills are recorded.
+    <footer class="print-card rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-5 py-4 text-center transition-colors">
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+        <strong class="text-slate-800 dark:text-slate-200">Note:</strong> Food (₹40,000) and Sightseeing (₹10,000) are estimated figures. Final per-family settlement will be updated once actual trip bills are recorded.
       </p>
     </footer>
-
   </div>
 
-  <!-- Toast Notification (hidden by default) -->
+  <!-- Toast Notification -->
   <div
     id="toast"
     role="status"
     aria-live="polite"
-    class="no-print hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl flex items-center gap-2.5"
-  >
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="toastMessage">WhatsApp summary copied to clipboard!</span>
-  </div>
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg"
+  ></div>
 
   <script>
-    // Family Settlement Data
     const familyData = [
       {
-        name: 'Arunachalam Family',
-        pool: 30000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 30000,
-        fairShare: 32988.86,
-        balance: -2988.86,
-        statusLabel: 'Pay ₹2,989',
-        category: 'pay'
+            "name": "Sankar Family",
+            "poolPaid": 0,
+            "advOopNote": "Tempo Traveller Adv. ₹5,000 (Not attending)",
+            "totalPaid": 5000,
+            "fairShare": 0,
+            "balance": 5000,
+            "category": "receive",
+            "statusLabel": "Refund"
       },
       {
-        name: 'Thilak Family',
-        pool: 30000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 30000,
-        fairShare: 32988.86,
-        balance: -2988.86,
-        statusLabel: 'Pay ₹2,989',
-        category: 'pay'
+            "name": "Naresh Family",
+            "poolPaid": 20000,
+            "advOopNote": "Resort Adv. ₹10,000 + Snacks ₹6,633",
+            "totalPaid": 36633,
+            "fairShare": 32988.86,
+            "balance": 3644.14,
+            "category": "receive",
+            "statusLabel": "To Receive"
       },
       {
-        name: 'Siva Family',
-        pool: 30000,
-        advOop: 2289,
-        advOopNote: '₹2,289 (Snacks ₹1,250 + Med ₹1,039)',
-        totalPaid: 32289,
-        fairShare: 32988.86,
-        balance: -699.86,
-        statusLabel: 'Pay ₹700',
-        category: 'pay'
+            "name": "Latha Family",
+            "poolPaid": 10000,
+            "advOopNote": "Capped share (₹10,000)",
+            "totalPaid": 10000,
+            "fairShare": 10000,
+            "balance": 0,
+            "category": "settled",
+            "statusLabel": "Settled"
       },
       {
-        name: 'Dhinesh Family',
-        pool: 30000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 30000,
-        fairShare: 32988.86,
-        balance: -2988.86,
-        statusLabel: 'Pay ₹2,989',
-        category: 'pay'
+            "name": "Siva Family",
+            "poolPaid": 30000,
+            "advOopNote": "Snacks ₹1,250 + Medical ₹1,039",
+            "totalPaid": 32289,
+            "fairShare": 32988.86,
+            "balance": -699.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       },
       {
-        name: 'Naresh Family',
-        pool: 20000,
-        advOop: 16633,
-        advOopNote: '₹16,633 (Resort Adv. ₹10,000 + Snacks ₹6,633)',
-        totalPaid: 36633,
-        fairShare: 32988.86,
-        balance: 3644.14,
-        statusLabel: 'Receive ₹3,644',
-        category: 'receive'
+            "name": "Member Family 5",
+            "poolPaid": 30000,
+            "advOopNote": "—",
+            "totalPaid": 30000,
+            "fairShare": 32988.86,
+            "balance": -2988.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       },
       {
-        name: 'Nelson Family',
-        pool: 30000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 30000,
-        fairShare: 32988.86,
-        balance: -2988.86,
-        statusLabel: 'Pay ₹2,989',
-        category: 'pay'
+            "name": "Member Family 6",
+            "poolPaid": 30000,
+            "advOopNote": "—",
+            "totalPaid": 30000,
+            "fairShare": 32988.86,
+            "balance": -2988.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       },
       {
-        name: 'Prem Family',
-        pool: 15000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 15000,
-        fairShare: 32988.86,
-        balance: -17988.86,
-        statusLabel: 'Pay ₹17,989 (₹15,000 promised + ₹2,989 share)',
-        category: 'pay'
+            "name": "Member Family 7",
+            "poolPaid": 30000,
+            "advOopNote": "—",
+            "totalPaid": 30000,
+            "fairShare": 32988.86,
+            "balance": -2988.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       },
       {
-        name: 'Latha Family',
-        pool: 10000,
-        advOop: 0,
-        advOopNote: '—',
-        totalPaid: 10000,
-        fairShare: 10000.00,
-        balance: 0.00,
-        statusLabel: 'Settled (Capped)',
-        category: 'settled'
+            "name": "Member Family 8",
+            "poolPaid": 30000,
+            "advOopNote": "—",
+            "totalPaid": 30000,
+            "fairShare": 32988.86,
+            "balance": -2988.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       },
       {
-        name: 'Sankar Family',
-        pool: 0,
-        advOop: 5000,
-        advOopNote: '₹5,000 (Traveller Adv.)',
-        totalPaid: 5000,
-        fairShare: 0.00,
-        balance: 5000.00,
-        statusLabel: 'Refund ₹5,000 (Out of trip)',
-        category: 'receive'
+            "name": "Member Family 9",
+            "poolPaid": 15000,
+            "advOopNote": "—",
+            "totalPaid": 15000,
+            "fairShare": 32988.86,
+            "balance": -17988.86,
+            "category": "pay",
+            "statusLabel": "To Pay"
       }
-    ];
+];
 
-    // Helper: Format Indian Rupees (₹)
-    function formatINR(value, showDecimals = false) {
-      const absVal = Math.abs(value);
-      const formatted = absVal.toLocaleString('en-IN', {
-        minimumFractionDigits: showDecimals ? 2 : 0,
-        maximumFractionDigits: showDecimals ? 2 : 0
-      });
-      return '₹' + formatted;
+    let doughnutChart = null;
+    let barChart = null;
+    let currentFilter = 'all';
+    let toastTimer = null;
+
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
     }
 
-    // Render Table Rows based on active filter
-    function renderTable(filter = 'all') {
+    function formatINR(value, showDecimals = false) {
+      const absVal = Math.abs(value);
+      return '₹' + absVal.toLocaleString('en-IN', {
+        minimumFractionDigits: showDecimals ? 2 : 0,
+        maximumFractionDigits: showDecimals ? 2 : 0,
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden', 'toast-animate');
+      void toast.offsetWidth;
+      toast.classList.add('toast-animate');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function renderTable(filter) {
       const tbody = document.getElementById('settlementTableBody');
+      if (!tbody) return;
+
       const filtered = filter === 'all'
         ? familyData
-        : familyData.filter(item => item.category === filter);
+        : familyData.filter((row) => row.category === filter);
 
-      tbody.innerHTML = filtered.map(row => {
-        const poolDisplay = row.pool > 0 ? formatINR(row.pool) : '—';
-        const balancePrefix = row.balance > 0 ? '+' : (row.balance < 0 ? '-' : '');
-        const balanceDisplay = balancePrefix + formatINR(row.balance, true);
+      tbody.innerHTML = filtered.map((row) => {
+        const poolDisplay = row.poolPaid > 0 ? formatINR(row.poolPaid) : '—';
+        const balanceDisplay = Math.abs(row.balance) < 0.01
+          ? '₹0.00'
+          : (row.balance > 0 ? '+' : '-') + formatINR(row.balance, true);
 
-        let balanceColor = 'text-teal-700';
-        let badgeClasses = 'bg-teal-50 text-teal-700 border-teal-200/70';
+        let balanceColor = 'text-teal-700 dark:text-teal-400';
+        let statusTextColor = 'text-teal-700 dark:text-teal-400';
+        let statusPrefix = '✓ ';
 
         if (row.category === 'pay') {
-          balanceColor = 'text-rose-600';
-          badgeClasses = 'bg-rose-50 text-rose-700 border-rose-200/70';
+          balanceColor = 'text-rose-600 dark:text-rose-400';
+          statusTextColor = 'text-rose-600 dark:text-rose-400';
+          statusPrefix = '↓ ';
         } else if (row.category === 'receive') {
-          balanceColor = 'text-emerald-600';
-          badgeClasses = 'bg-emerald-50 text-emerald-700 border-emerald-200/70';
+          balanceColor = 'text-emerald-600 dark:text-emerald-400';
+          statusTextColor = 'text-emerald-600 dark:text-emerald-400';
+          statusPrefix = '↑ ';
         }
 
         return `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-3.5 px-5 font-semibold text-slate-900 whitespace-nowrap">${row.name}</td>
-            <td class="py-3.5 px-4 text-right text-slate-700 tabular-nums whitespace-nowrap">${poolDisplay}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 max-w-[230px]">${row.advOopNote}</td>
-            <td class="py-3.5 px-4 text-right font-medium text-slate-900 tabular-nums whitespace-nowrap">${formatINR(row.totalPaid)}</td>
-            <td class="py-3.5 px-4 text-right text-slate-600 tabular-nums whitespace-nowrap">${formatINR(row.fairShare, true)}</td>
-            <td class="py-3.5 px-4 text-right font-bold tabular-nums whitespace-nowrap ${balanceColor}">${balanceDisplay}</td>
-            <td class="py-3.5 px-5 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClasses}">
-                ${row.statusLabel}
-              </span>
-            </td>
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="py-3.5 px-5 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">${row.name}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">${poolDisplay}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400 max-w-[240px]">${row.advOopNote}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">${formatINR(row.totalPaid)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">${formatINR(row.fairShare, true)}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold tabular-nums whitespace-nowrap ${balanceColor}">${balanceDisplay}</td>
+            <td class="py-3.5 px-5 text-xs font-semibold whitespace-nowrap ${statusTextColor}">${statusPrefix}${row.statusLabel}</td>
           </tr>
         `;
       }).join('');
     }
 
-    // Filter pill click handler
     function filterTable(filter) {
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-900 text-white';
-        } else {
-          btn.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
-        }
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-sm'
+          : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
       });
       renderTable(filter);
     }
 
-    // Show toast notification
-    let toastTimeout = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toastMessage');
-      msgEl.textContent = message;
-      toast.classList.remove('hidden', 'toast-animate');
-      void toast.offsetWidth; // trigger reflow for animation restart
-      toast.classList.add('toast-animate');
+    function syncThemeButtons() {
+      const dark = isDarkMode();
+      const lightBtn = document.getElementById('lightThemeBtn');
+      const darkBtn = document.getElementById('darkThemeBtn');
+      if (!lightBtn || !darkBtn) return;
 
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
-    }
+      const activeClasses = ['bg-white', 'text-slate-900', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-300', 'hover:text-white'];
 
-    // Copy neat WhatsApp summary to clipboard (using execCommand for iFrame compatibility)
-    function copyWhatsAppSummary() {
-      const summaryText = [
-        '*AKB Flats Munnar Trip — Expense Summary (Dec 2026)*',
-        'Total Estimated Cost: ₹2,40,922',
-        'Participating Families: 8 (Latha Family capped at ₹10,000)',
-        'Per-Family Share (7 Full-Share): ₹32,989 (exact ₹32,988.86)',
-        'Cash in Common Pool: ₹1,95,000 (+₹15,000 vendor advances paid)',
-        'Remaining Vendor Dues: ₹2,17,000 (incl. est. Food ₹40k & Sightseeing ₹10k)',
-        '',
-        '*Individual Settlement Balances:*',
-        '• Arunachalam Family: Pay ₹2,989',
-        '• Thilak Family: Pay ₹2,989',
-        '• Siva Family: Pay ₹700 (after ₹2,289 snacks/med)',
-        '• Dhinesh Family: Pay ₹2,989',
-        '• Naresh Family: Receive ₹3,644 (₹10k resort adv. + ₹6,633 snacks)',
-        '• Nelson Family: Pay ₹2,989',
-        '• Prem Family: Pay ₹17,989 (₹15,000 promised + ₹2,989 share)',
-        '• Latha Family: Settled (Capped at ₹10,000)',
-        '• Sankar Family: Refund ₹5,000 (Traveller adv. - out of trip)',
-        '',
-        '_Note: Food (₹40,000) & Sightseeing (₹10,000) are estimated figures. Final balances will update after actual trip bills._'
-      ].join('\n');
+      if (dark) {
+        lightBtn.setAttribute('aria-pressed', 'false');
+        lightBtn.classList.remove(...activeClasses);
+        lightBtn.classList.add(...inactiveClasses);
 
-      try {
-        const textArea = document.createElement('textarea');
-        textArea.value = summaryText;
-        textArea.style.position = 'fixed';
-        textArea.style.left = '-9999px';
-        document.body.appendChild(textArea);
-        textArea.select();
-        const success = document.execCommand('copy');
-        document.body.removeChild(textArea);
+        darkBtn.setAttribute('aria-pressed', 'true');
+        darkBtn.classList.remove(...inactiveClasses);
+        darkBtn.classList.add(...activeClasses);
+      } else {
+        lightBtn.setAttribute('aria-pressed', 'true');
+        lightBtn.classList.remove(...inactiveClasses);
+        lightBtn.classList.add(...activeClasses);
 
-        if (success) {
-          showToast('WhatsApp summary copied to clipboard!');
-        } else {
-          showToast('Unable to copy automatically. Please copy manually.');
-        }
-      } catch (err) {
-        showToast('Clipboard copy failed. Please try again.');
+        darkBtn.setAttribute('aria-pressed', 'false');
+        darkBtn.classList.remove(...activeClasses);
+        darkBtn.classList.add(...inactiveClasses);
       }
     }
 
-    // Initialize Chart.js Visualizations
+    function updateChartTheme() {
+      const dark = isDarkMode();
+      const borderColor = dark ? '#0f172a' : '#ffffff';
+      const gridColor = dark ? '#1e293b' : '#e2e8f0';
+      const tickColor = dark ? '#cbd5e1' : '#334155';
+      const xTickColor = dark ? '#94a3b8' : '#475569';
+      const tooltipBg = dark ? '#1e293b' : '#0f172a';
+      const tooltipBorder = dark ? '#334155' : 'transparent';
+
+      if (doughnutChart) {
+        doughnutChart.data.datasets[0].borderColor = borderColor;
+        doughnutChart.options.plugins.tooltip.backgroundColor = tooltipBg;
+        doughnutChart.options.plugins.tooltip.borderColor = tooltipBorder;
+        doughnutChart.options.plugins.tooltip.borderWidth = dark ? 1 : 0;
+        doughnutChart.update();
+      }
+
+      if (barChart) {
+        barChart.options.scales.x.grid.color = gridColor;
+        barChart.options.scales.x.ticks.color = xTickColor;
+        barChart.options.scales.y.ticks.color = tickColor;
+        barChart.options.plugins.tooltip.backgroundColor = tooltipBg;
+        barChart.options.plugins.tooltip.borderColor = tooltipBorder;
+        barChart.options.plugins.tooltip.borderWidth = dark ? 1 : 0;
+        barChart.update();
+      }
+    }
+
+    function setTheme(mode) {
+      const nowDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', nowDark);
+      try {
+        localStorage.setItem('akb-trip-theme', nowDark ? 'dark' : 'light');
+      } catch (e) {
+        // Ignore storage errors
+      }
+      syncThemeButtons();
+      updateChartTheme();
+    }
+
+    function copyWhatsAppSummary() {
+      const toPay = familyData.filter((f) => f.category === 'pay');
+      const toReceive = familyData.filter((f) => f.category === 'receive');
+      const settled = familyData.filter((f) => f.category === 'settled');
+
+      const text = [
+        '*AKB Family Trip — Expense & Settlement Summary*',
+        '',
+        '• Total Est. Budget: ₹2,40,922',
+        '• Per-Family Share (7 Full): ₹32,989 (Exact ₹32,988.86)',
+        '• Cash in Common Pool: ₹1,95,000',
+        '• Remaining Vendor Dues: ₹2,17,000',
+        '• Net Shortfall: ₹22,000',
+        '',
+        '*To Pay Into Pool:*',
+        ...toPay.map((f) => '- ' + f.name + ': ' + formatINR(Math.abs(f.balance), true)),
+        '',
+        '*To Receive / Refund:*',
+        ...toReceive.map((f) => '- ' + f.name + ': +' + formatINR(f.balance, true) + ' (' + f.statusLabel + ')'),
+        '',
+        '*Settled:*',
+        ...settled.map((f) => '- ' + f.name + ': ₹0.00'),
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('WhatsApp summary copied to clipboard'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('WhatsApp summary copied to clipboard');
+    }
+
     function initCharts() {
-      // 1. Doughnut Chart: Trip Expense Breakdown
+      const dark = isDarkMode();
+
       const doughnutCtx = document.getElementById('expenseDoughnutChart').getContext('2d');
-      new Chart(doughnutCtx, {
+      doughnutChart = new Chart(doughnutCtx, {
         type: 'doughnut',
         data: {
           labels: ['Resort Stay', 'Transport', 'Food & Kitchen', 'Sightseeing', 'Snacks & Medical'],
@@ -704,9 +683,9 @@
             data: [100000, 80000, 42000, 10000, 8922],
             backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e'],
             borderWidth: 2,
-            borderColor: '#ffffff',
-            hoverOffset: 8
-          }]
+            borderColor: dark ? '#0f172a' : '#ffffff',
+            hoverOffset: 8,
+          }],
         },
         options: {
           responsive: true,
@@ -715,43 +694,39 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#0f172a',
+              backgroundColor: dark ? '#1e293b' : '#0f172a',
+              borderColor: dark ? '#334155' : 'transparent',
+              borderWidth: dark ? 1 : 0,
               padding: 12,
               cornerRadius: 8,
               callbacks: {
-                label: function(context) {
-                  const val = context.raw || 0;
-                  const total = 240922;
-                  const pct = ((val / total) * 100).toFixed(1);
-                  return ` ${context.label}: ₹${val.toLocaleString('en-IN')} (${pct}%)`;
-                }
-              }
-            }
-          }
-        }
+                label: (ctx) => {
+                  const val = ctx.raw || 0;
+                  const pct = ((val / 240922) * 100).toFixed(1);
+                  return ' ' + ctx.label + ': ₹' + val.toLocaleString('en-IN') + ' (' + pct + '%)';
+                },
+              },
+            },
+          },
+        },
       });
 
-      // 2. Horizontal Bar Chart: Individual Family Settlement Status
       const barCtx = document.getElementById('settlementBarChart').getContext('2d');
-      const labels = familyData.map(f => f.name.replace(' Family', ''));
-      const balances = familyData.map(f => Number(f.balance.toFixed(2)));
-      const barColors = balances.map(val => {
-        if (val > 0) return '#10b981'; // Emerald for Receive/Refund
-        if (val < 0) return '#f43f5e'; // Rose for To Pay
-        return '#94a3b8';              // Slate for Settled
-      });
+      const labels = familyData.map((f) => f.name.replace(' Family', ''));
+      const balances = familyData.map((f) => Number(f.balance.toFixed(2)));
+      const barColors = balances.map((val) => (val > 0 ? '#10b981' : val < 0 ? '#f43f5e' : '#94a3b8'));
 
-      new Chart(barCtx, {
+      barChart = new Chart(barCtx, {
         type: 'bar',
         data: {
-          labels: labels,
+          labels,
           datasets: [{
             label: 'Net Balance (₹)',
             data: balances,
             backgroundColor: barColors,
             borderRadius: 6,
-            borderSkipped: false
-          }]
+            borderSkipped: false,
+          }],
         },
         options: {
           indexAxis: 'y',
@@ -760,45 +735,47 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#0f172a',
+              backgroundColor: dark ? '#1e293b' : '#0f172a',
+              borderColor: dark ? '#334155' : 'transparent',
+              borderWidth: dark ? 1 : 0,
               padding: 12,
               cornerRadius: 8,
               callbacks: {
-                label: function(context) {
-                  const val = context.raw;
-                  if (val > 0) return ` Receive / Refund: +₹${val.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-                  if (val < 0) return ` To Pay: -₹${Math.abs(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                label: (ctx) => {
+                  const val = ctx.raw;
+                  if (val > 0) return ' Receive / Refund: +₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                  if (val < 0) return ' To Pay: -₹' + Math.abs(val).toLocaleString('en-IN', { minimumFractionDigits: 2 });
                   return ' Settled (₹0.00)';
-                }
-              }
-            }
+                },
+              },
+            },
           },
           scales: {
             x: {
-              grid: { color: '#e2e8f0' },
+              grid: { color: dark ? '#1e293b' : '#e2e8f0' },
               ticks: {
                 font: { size: 11 },
-                callback: function(value) {
-                  const prefix = value > 0 ? '+' : (value < 0 ? '-' : '');
-                  return prefix + '₹' + Math.abs(value).toLocaleString('en-IN');
-                }
-              }
+                color: dark ? '#94a3b8' : '#475569',
+                callback: (value) => (value > 0 ? '+' : value < 0 ? '-' : '') + '₹' + Math.abs(value).toLocaleString('en-IN'),
+              },
             },
             y: {
               grid: { display: false },
               ticks: {
                 font: { size: 12, weight: '500' },
-                color: '#334155'
-              }
-            }
-          }
-        }
+                color: dark ? '#cbd5e1' : '#334155',
+              },
+            },
+          },
+        },
       });
     }
 
-    // Boot on load
     window.addEventListener('DOMContentLoaded', () => {
-      renderTable('all');
+      document.getElementById('lightThemeBtn').addEventListener('click', () => setTheme('light'));
+      document.getElementById('darkThemeBtn').addEventListener('click', () => setTheme('dark'));
+      syncThemeButtons();
+      filterTable(currentFilter);
       initCharts();
     });
   </script>
